@@ -1,0 +1,201 @@
+/* Tema base da Loja de Games: preto, minimalista, estrelas brancas caindo na diagonal */
+@import url("https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&display=swap");
+
+:root {
+    --fundo: #000;
+    --painel: rgba(0, 0, 0, 0.62);
+    --linha: rgba(255, 255, 255, 0.22);
+    --linha-suave: rgba(255, 255, 255, 0.12);
+    --texto: #fff;
+    --texto-suave: #9b9b9b;
+    --perigo: #ff5c5c;
+    --fonte: "Barlow", "Helvetica Neue", Arial, sans-serif;
+}
+
+html { min-height: 100%; background: var(--fundo); }
+
+body {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 24px 70px;
+    color: var(--texto);
+    font-family: var(--fonte);
+    line-height: 1.55;
+}
+
+/* ---------- Estrelas caindo na diagonal (so brancas, brilhos diferentes) ---------- */
+html::before, body::before, body::after {
+    content: "";
+    position: fixed;
+    left: 0;
+    right: calc(var(--t) * -1);
+    top: calc(var(--t) * -1);
+    bottom: 0;
+    z-index: -1;
+    pointer-events: none;
+    animation: cair linear infinite;
+}
+
+/* desce para a esquerda: anda exatamente 1 bloco, entao o loop nao tem emenda */
+@keyframes cair {
+    to { transform: translate(calc(var(--t) * -1), var(--t)); }
+}
+
+/* longe: pequenas, fracas e lentas */
+html::before {
+    --t: 320px;
+    background-size: 320px 320px;
+    animation-duration: 80s;
+    background-image:
+        radial-gradient(1px 1px at 14px 40px,   rgba(255,255,255,.35) 70%, transparent),
+        radial-gradient(1px 1px at 70px 210px,  rgba(255,255,255,.25) 70%, transparent),
+        radial-gradient(1px 1px at 120px 90px,  rgba(255,255,255,.45) 70%, transparent),
+        radial-gradient(1px 1px at 180px 270px, rgba(255,255,255,.30) 70%, transparent),
+        radial-gradient(1px 1px at 230px 30px,  rgba(255,255,255,.50) 70%, transparent),
+        radial-gradient(1px 1px at 280px 150px, rgba(255,255,255,.25) 70%, transparent),
+        radial-gradient(1px 1px at 40px 300px,  rgba(255,255,255,.40) 70%, transparent),
+        radial-gradient(1px 1px at 200px 180px, rgba(255,255,255,.30) 70%, transparent);
+}
+
+/* meio: um pouco maiores e mais claras */
+body::before {
+    --t: 460px;
+    background-size: 460px 460px;
+    animation-duration: 40s;
+    background-image:
+        radial-gradient(1.5px 1.5px at 50px 100px,  rgba(255,255,255,.60) 70%, transparent),
+        radial-gradient(1.5px 1.5px at 210px 40px,  rgba(255,255,255,.85) 70%, transparent),
+        radial-gradient(1.5px 1.5px at 330px 190px, rgba(255,255,255,.55) 70%, transparent),
+        radial-gradient(1.5px 1.5px at 120px 320px, rgba(255,255,255,.75) 70%, transparent),
+        radial-gradient(1.5px 1.5px at 400px 400px, rgba(255,255,255,.65) 70%, transparent),
+        radial-gradient(1.5px 1.5px at 260px 340px, rgba(255,255,255,.90) 70%, transparent);
+}
+
+/* perto: riscos rapidos. A camada inteira e girada 45 graus, entao os riscos
+   apontam e andam na diagonal */
+body::after {
+    --t: 520px;
+    left: 50%;
+    top: 50%;
+    right: auto;
+    bottom: auto;
+    width: calc(150vmax + 2 * var(--t));
+    height: calc(150vmax + 2 * var(--t));
+    margin: calc(-75vmax - var(--t)) 0 0 calc(-75vmax - var(--t));
+    background-size: 520px 520px;
+    animation-name: cair-risco;
+    animation-duration: 10s;
+    background-image:
+        radial-gradient(1px 20px at 80px 100px,  rgba(255,255,255,.90), transparent),
+        radial-gradient(1px 12px at 300px 50px,  rgba(255,255,255,.40), transparent),
+        radial-gradient(1px 16px at 450px 280px, rgba(255,255,255,.70), transparent),
+        radial-gradient(1px 10px at 160px 400px, rgba(255,255,255,.50), transparent),
+        radial-gradient(1px 22px at 360px 470px, rgba(255,255,255,1), transparent);
+}
+
+@keyframes cair-risco {
+    from { transform: rotate(45deg) translateY(calc(var(--t) * -1)); }
+    to   { transform: rotate(45deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html::before, body::before, body::after { animation: none; }
+}
+
+/* ---------- Tipografia ---------- */
+h1, h2, h3 {
+    margin: 0 0 14px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+}
+h2 { font-size: 1.6rem; }
+h3 { font-size: 0.95rem; letter-spacing: 0.2em; color: var(--texto-suave); }
+p { color: var(--texto-suave); max-width: 70ch; }
+hr { border: 0; border-top: 1px solid var(--linha-suave); }
+
+/* ---------- Botoes (links e inputs) ---------- */
+.estiloBotaoLink, .linkEditar, .linkExcluir,
+input[type="submit"], input[type="button"] {
+    --cor: #fff;
+    display: inline-block;
+    padding: 13px 24px;
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--cor);
+    border: 1px solid var(--cor);
+    border-radius: 0;
+    font: 600 0.8rem/1 var(--fonte);
+    letter-spacing: 0.16em;
+    text-align: center;
+    text-decoration: none;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+}
+
+input[type="button"] { --cor: #b5b5b5; }
+.linkExcluir, input[type="submit"][value="Excluir"] { --cor: var(--perigo); }
+
+.estiloBotaoLink:hover, .linkEditar:hover, .linkExcluir:hover,
+input[type="submit"]:hover, input[type="button"]:hover {
+    background: var(--cor);
+    color: #000;
+}
+
+/* o botao principal (Enviar / Excluir) e cheio */
+input[type="submit"] { background: var(--cor); color: #000; }
+input[type="submit"]:hover { filter: brightness(0.8); }
+
+.estiloBotaoLink:active, .linkEditar:active, .linkExcluir:active,
+input[type="submit"]:active, input[type="button"]:active { opacity: 0.7; }
+
+a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+}
+
+/* ---------- Campos ---------- */
+label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--texto-suave);
+}
+
+input[type="text"], input[type="email"], input[type="date"],
+input[type="number"], select, textarea {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 12px 14px;
+    background: #000;
+    color: var(--texto);
+    border: 1px solid var(--linha);
+    border-radius: 0;
+    font: 400 1rem var(--fonte);
+    color-scheme: dark;
+}
+
+input[type="text"]:focus, input[type="email"]:focus, input[type="date"]:focus,
+input[type="number"]:focus, select:focus, textarea:focus {
+    border-color: #fff;
+}
+
+
+/* ---------- Pagina inicial ---------- */
+.logo {
+    margin: 32px 0 8px;
+    font-size: clamp(2rem, 7.5vw, 3.4rem);
+    letter-spacing: 0.22em;
+}
+.subtitulo { margin: 0 0 40px; }
+.painel {
+    margin-bottom: 20px;
+    padding: 24px 28px 28px;
+    background: var(--painel);
+    border: 1px solid var(--linha);
+}
+.acoes { display: flex; flex-wrap: wrap; gap: 12px; }
+body:has(.logo) { max-width: 760px; }

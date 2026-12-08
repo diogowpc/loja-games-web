@@ -4,35 +4,37 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Loja de Games</title>
-    <link rel="stylesheet" href="css/estiloPaginaIndex.css">
+    <link rel="stylesheet" href="css/tema-games.css">
 </head>
 <body>
 
-        <h2>Seja bem-vindo!</h2>
+    <h1 class="logo">Loja de Games</h1>
+    <p class="subtitulo">Seja bem-vindo! Escolha o que quer fazer.</p>
 
-        <br /> <br />
+    <section class="painel">
         <h3>Operações com Cliente</h3>
-        <br />
-        <a href="/clientes" class="estiloBotaoLink">Listar Clientes</a>
-        &nbsp; &nbsp;
-        <a href="/clientes/novo" class="estiloBotaoLink">Cadastrar Cliente</a>
+        <div class="acoes">
+            <a href="/clientes" class="estiloBotaoLink">Listar Clientes</a>
+            <a href="/clientes/novo" class="estiloBotaoLink">Cadastrar Cliente</a>
+        </div>
+    </section>
 
-        <br /> <br /> <hr /> <br />
-
+    <section class="painel">
         <h3>Operações com Compra</h3>
-        <br />
-        <a href="/compras" class="estiloBotaoLink">Listar Compras</a>
-        &nbsp; &nbsp;
-        <a href="/compras/novo" class="estiloBotaoLink">Nova Compra</a>
-        <br /> <br /> <hr /> <br />
+        <div class="acoes">
+            <a href="/compras" class="estiloBotaoLink">Listar Compras</a>
+            <a href="/compras/novo" class="estiloBotaoLink">Nova Compra</a>
+        </div>
+    </section>
 
+    <section class="painel">
         <h3>Consultas</h3>
-        <br />
-        <a href="/consultas/compras-jogos" class="estiloBotaoLink">Compras por jogo</a>
-        &nbsp; &nbsp;
-        <a href="/consultas/faturamento-pagamento" class="estiloBotaoLink">Faturamento por pagamento</a>
-        &nbsp; &nbsp;
-        <a href="/consultas/compras-acima-media" class="estiloBotaoLink">Compras acima da média</a>
+        <div class="acoes">
+            <a href="/consultas/compras-jogos" class="estiloBotaoLink">Compras por jogo</a>
+            <a href="/consultas/faturamento-pagamento" class="estiloBotaoLink">Faturamento por pagamento</a>
+            <a href="/consultas/compras-acima-media" class="estiloBotaoLink">Compras acima da média</a>
+        </div>
+    </section>
 
 </body>
 </html>
