@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consulta: Compras por Jogo</title>
+    <link th:href="@{/css/estiloPaginaListagem.css}" rel="stylesheet" />
+</head>
+<body>
+    <a href="/" class="estiloBotaoLink">Voltar para Página Inicial</a>
+
+    <br /><br />
+
+    <h2>Compras por Jogo</h2>
+    <p>Compras com o status escolhido, que contenham algum jogo cujo título tenha o texto digitado.</p>
+
+    <form th:action="@{/consultas/compras-jogos}" method="get">
+        <label for="titulo">Título do jogo contém:</label>
+        <input type="text" id="titulo" name="titulo" th:value="${titulo}">
+
+        &nbsp;
+
+        <label for="status">Status da compra:</label>
+        <select id="status" name="status">
+            <option value="Paga" th:selected="${status == 'Paga'}">Paga</option>
+            <option value="Pendente" th:selected="${status == 'Pendente'}">Pendente</option>
+            <option value="Cancelada" th:selected="${status == 'Cancelada'}">Cancelada</option>
+        </select>
+
+        &nbsp;
+
+        <input type="submit" value="Consultar">
+    </form>
+
+    <br />
+
+    <p th:if="${#lists.isEmpty(resultados)}">Nenhum resultado encontrado.</p>
+
+    <table class="tabela-listagem" th:unless="${#lists.isEmpty(resultados)}">
+        <thead>
+            <tr>
+                <th>Cliente</th>
+                <th>Jogo</th>
+                <th>Pagamento</th>
+                <th>Data da compra</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="item : ${resultados}">
+                <td th:text="${item.nomeCliente}"></td>
+                <td th:text="${item.tituloJogo}"></td>
+                <td th:text="${item.tipoPagamento}"></td>
+                <td th:text="${item.dataVendaFormatada}"></td>
+                <td th:text="${item.status}"></td>
+            </tr>
+        </tbody>
+    </table>
+</body>
+</html>

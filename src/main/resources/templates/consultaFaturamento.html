@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consulta: Faturamento por Forma de Pagamento</title>
+    <link th:href="@{/css/estiloPaginaListagem.css}" rel="stylesheet" />
+</head>
+<body>
+    <a href="/" class="estiloBotaoLink">Voltar para Página Inicial</a>
+
+    <br /><br />
+
+    <h2>Faturamento por Forma de Pagamento</h2>
+    <p>Quantidade de compras e valor total vendido em cada forma de pagamento, do maior para o menor.</p>
+
+    <table class="tabela-listagem">
+        <thead>
+            <tr>
+                <th>Forma de pagamento</th>
+                <th>Quantidade de compras</th>
+                <th>Total vendido (R$)</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="item : ${faturamento}">
+                <td th:text="${item.formaPagamento}"></td>
+                <td th:text="${item.qtdCompras}"></td>
+                <td th:text="${#numbers.formatDecimal(item.totalVendido, 1, 'POINT', 2, 'COMMA')}"></td>
+            </tr>
+        </tbody>
+    </table>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consulta: Compras Acima da Média</title>
+    <link th:href="@{/css/estiloPaginaListagem.css}" rel="stylesheet" />
+</head>
+<body>
+    <a href="/" class="estiloBotaoLink">Voltar para Página Inicial</a>
+
+    <br /><br />
+
+    <h2>Compras Acima da Média</h2>
+    <p>
+        Valor médio de todas as compras:
+        R$ <span th:text="${#numbers.formatDecimal(media, 1, 'POINT', 2, 'COMMA')}"></span>.
+        A tabela mostra só as compras com valor maior que essa média.
+    </p>
+
+    <p th:if="${#lists.isEmpty(compras)}">Nenhuma compra acima da média.</p>
+
+    <table class="tabela-listagem" th:unless="${#lists.isEmpty(compras)}">
+        <thead>
+            <tr>
+                <th>Compra</th>
+                <th>Cliente</th>
+                <th>Data</th>
+                <th>Valor total (R$)</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="compra : ${compras}">
+                <td th:text="${compra.idCompra}"></td>
+                <td th:text="${compra.nomeCliente}"></td>
+                <td th:text="${compra.dataVendaFormatada}"></td>
+                <td th:text="${#numbers.formatDecimal(compra.valorTotal, 1, 'POINT', 2, 'COMMA')}"></td>
+            </tr>
+        </tbody>
+    </table>
+</body>
+</html>
