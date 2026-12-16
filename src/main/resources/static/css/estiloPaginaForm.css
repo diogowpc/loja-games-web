@@ -10,9 +10,73 @@ h2 { text-align: center; margin-bottom: 28px; }
     border: 1px solid var(--linha);
 }
 
+.item-linha {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.item-linha select {
+    flex: 1;
+    width: auto;
+}
+
+.item-linha input[type="number"] {
+    flex: 0 0 90px;
+    width: 90px;
+}
+
+#btn-adicionar,
+.btn-remover {
+    padding: 8px 14px;
+    font-family: inherit;
+    font-size: 0.85rem;
+    color: var(--texto);
+    background: transparent;
+    border: 1px solid var(--linha);
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+#btn-adicionar:hover,
+.btn-remover:hover {
+    border-color: var(--texto);
+}
+
+.btn-remover:hover {
+    color: var(--perigo);
+    border-color: var(--perigo);
+}
+
+.total-compra {
+    margin: 4px 0 22px;
+    font-size: 1.2rem;
+    font-weight: 600;
+    text-align: right;
+}
+
 .form-group { margin-bottom: 20px; }
 
-/* ultima linha: Enviar / Cancelar lado a lado */
 .form-group:last-child { display: flex; gap: 14px; margin: 32px 0 0; }
 .form-group:last-child > * { flex: 1; }
 .form-group:last-child input { width: 100%; }
+
+.tabela-itens {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.tabela-itens th,
+.tabela-itens td {
+    padding: 8px 10px;
+    text-align: left;
+    border-bottom: 1px solid var(--linha-suave);
+}
+
+.tabela-itens th {
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--texto-suave);
+}

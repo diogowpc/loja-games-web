@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo de Jogos</title>
+    <link th:href="@{/css/estiloCatalogo.css}" rel="stylesheet" />
+</head>
+<body>
+    <section class="catalogo">
+        <h2>Catálogo de Jogos</h2>
+
+                <article class="item-jogo" th:each="jogo : ${jogos}">
+            <div class="capa">
+                <img th:src="@{${jogo.capa}}" th:alt="${jogo.titulo}">
+            </div>
+
+            <div class="info">
+                <h3 th:text="${jogo.titulo}">Título</h3>
+                <p><span class="rotulo">Desenvolvedora</span> <span th:text="${jogo.desenvolvedora}">Nintendo</span></p>
+                <p><span class="rotulo">Lançamento</span> <span th:text="${jogo.anoLancamento}">2020</span></p>
+                <p><span class="rotulo">Classificação</span> <span th:text="${jogo.classificacaoIndicativa}">Livre</span></p>
+                <p><span class="rotulo">Gêneros</span> <span th:text="${jogo.generos != null} ? ${jogo.generos} : '-'">Ação</span></p>
+            </div>
+
+            <div class="fornecedores">
+                <span class="rotulo">Onde comprar</span>
+                <ul th:if="${!jogo.listaFornecedores.isEmpty()}">
+                    <li th:each="oferta : ${jogo.listaFornecedores}" th:text="${oferta}">Eneba - R$ 39,90</li>
+                </ul>
+                <span class="sem-oferta" th:if="${jogo.listaFornecedores.isEmpty()}">Sem fornecedores</span>
+            </div>
+        </article>
+    </section>
+
+    <a class="estiloBotaoLink" href="/">Voltar</a>
+</body>
+</html> 

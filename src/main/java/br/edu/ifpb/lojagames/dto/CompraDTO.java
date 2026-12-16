@@ -32,7 +32,6 @@ public class CompraDTO {
         this.dataVenda = dataVenda;
     }
 
-    // data no padrão brasileiro, para exibir na tabela
     public String getDataVendaFormatada() {
         return this.dataVenda.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
     }

@@ -35,8 +35,27 @@
             </div>
 
             <div class="form-group">
-                <label for="valorTotal">Valor total (R$):</label>
-                <input type="number" step="0.01" min="0" th:field="*{valorTotal}" required>
+                <label>Jogos da compra:</label>
+
+                <div id="itens">
+                    <div class="item-linha">
+                        <select name="idJogo" required>
+                            <option value="" data-preco="0">Selecione o jogo</option>
+                            <option th:each="jogo : ${jogos}"
+                                    th:value="${jogo.idJogo}"
+                                    th:attr="data-preco=${jogo.precoVenda}"
+                                    th:text="|${jogo.titulo} - R$ ${jogo.precoVenda}|"></option>
+                        </select>
+                        <input type="number" name="quantidade" min="1" value="1" required>
+                        <button type="button" class="btn-remover">Remover</button>
+                    </div>
+                </div>
+
+                <button type="button" id="btn-adicionar">+ Adicionar jogo</button>
+            </div>
+
+            <div class="total-compra">
+                Total: R$ <span id="total">0,00</span>
             </div>
 
             <div class="form-group">
@@ -56,5 +75,43 @@
             </div>
         </form>
     </div>
+
+        <script>
+        const itens = document.getElementById('itens');
+        const total = document.getElementById('total');
+
+        // soma preço x quantidade de todas as linhas e mostra na tela
+        function recalcular() {
+            let soma = 0;
+            itens.querySelectorAll('.item-linha').forEach(linha => {
+                const opcao = linha.querySelector('select').selectedOptions[0];
+                const preco = parseFloat(opcao.dataset.preco) || 0;
+                const qtd = parseInt(linha.querySelector('input[name="quantidade"]').value) || 0;
+                soma += preco * qtd;
+            });
+            total.textContent = soma.toFixed(2).replace('.', ',');
+        }
+
+        // copia a primeira linha, limpa e coloca no fim da lista
+        document.getElementById('btn-adicionar').addEventListener('click', () => {
+            const nova = itens.firstElementChild.cloneNode(true);
+            nova.querySelector('select').value = '';
+            nova.querySelector('input[name="quantidade"]').value = 1;
+            itens.appendChild(nova);
+            recalcular();
+        });
+
+        // remove a linha (sempre fica pelo menos uma)
+        itens.addEventListener('click', e => {
+            if (e.target.classList.contains('btn-remover') && itens.children.length > 1) {
+                e.target.closest('.item-linha').remove();
+                recalcular();
+            }
+        });
+
+        itens.addEventListener('input', recalcular);
+        itens.addEventListener('change', recalcular);
+        recalcular();
+    </script>
 </body>
 </html>

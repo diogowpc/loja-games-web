@@ -1,7 +1,7 @@
 package br.edu.ifpb.lojagames.dao;
 
 import java.util.List;
-
+import br.edu.ifpb.lojagames.dto.ItemCompraDTO;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 

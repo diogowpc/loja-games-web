@@ -1,5 +1,11 @@
 package br.edu.ifpb.lojagames.controller;
 
+import java.util.List;
+
+import org.springframework.web.bind.annotation.RequestParam;
+
+import br.edu.ifpb.lojagames.dao.JogoDAO;
+
 import java.time.LocalDate;
 
 import org.springframework.stereotype.Controller;
@@ -23,6 +29,7 @@ public class CompraController {
     private final CompraDAO compraDAO;
     private final ClienteDAO clienteDAO;
     private final FormaPagamentoDAO formaPagamentoDAO;
+    private final JogoDAO jogoDAO;
 
     private static final String MENSAGEM_SUCESSO = "Operação realizada com sucesso!";
     private static final String MENSAGEM_ERRO = "Houve um erro ao realizar a operação.";
@@ -30,10 +37,11 @@ public class CompraController {
     private static final String NOME_VARIAVEL_MENSAGEM_ERRO = "mensagemErro";
 
     public CompraController(CompraDAO compraDAO, ClienteDAO clienteDAO,
-                            FormaPagamentoDAO formaPagamentoDAO) {
+        FormaPagamentoDAO formaPagamentoDAO, JogoDAO jogoDAO) {
         this.compraDAO = compraDAO;
         this.clienteDAO = clienteDAO;
         this.formaPagamentoDAO = formaPagamentoDAO;
+        this.jogoDAO = jogoDAO;
     }
 
     // envia para a página as listas usadas nos dropdowns
@@ -54,14 +62,23 @@ public class CompraController {
         compra.setDataVenda(LocalDate.now());
         model.addAttribute("compra", compra);
         carregarListas(model);
+        model.addAttribute("jogos", jogoDAO.listarCatalogo());
         return "cadastrarCompra";
     }
 
     @PostMapping
-    public String salvar(@ModelAttribute Compra compra, RedirectAttributes redirectAttributes) {
+    public String salvar(@ModelAttribute Compra compra,
+                         @RequestParam(required = false) List<Integer> idJogo,
+                         @RequestParam(required = false) List<Integer> quantidade,
+                         RedirectAttributes redirectAttributes) {
         try {
             if (compra.getIdCompra() == null) {
-                compraDAO.salvar(compra);
+                if (idJogo == null || idJogo.isEmpty()) {
+                    redirectAttributes.addFlashAttribute(NOME_VARIAVEL_MENSAGEM_ERRO,
+                            "Adicione ao menos um jogo à compra.");
+                    return "redirect:/compras";
+                }
+                compraDAO.salvarComItens(compra, idJogo, quantidade);
             } else {
                 compraDAO.atualizar(compra);
             }
@@ -77,6 +94,7 @@ public class CompraController {
     public String editar(@PathVariable Integer id, Model model) {
         model.addAttribute("compra", compraDAO.buscar(id));
         carregarListas(model);
+        model.addAttribute("itens", compraDAO.listarItens(id));
         return "editarCompra";
     }
 
