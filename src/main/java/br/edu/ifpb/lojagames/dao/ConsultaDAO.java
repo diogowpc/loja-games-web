@@ -8,6 +8,9 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
+import br.edu.ifpb.lojagames.dto.JogoSemVendaDTO;
+import br.edu.ifpb.lojagames.dto.FaturamentoGeneroDTO;
+import br.edu.ifpb.lojagames.dto.OfertaJogoDTO;
 import br.edu.ifpb.lojagames.dto.CompraDTO;
 import br.edu.ifpb.lojagames.dto.CompraJogoDTO;
 import br.edu.ifpb.lojagames.dto.FaturamentoPagamentoDTO;
@@ -19,62 +22,6 @@ public class ConsultaDAO {
 
     public ConsultaDAO(JdbcClient jdbcClient) {
         this.jdbcClient = jdbcClient;
-    }
-
-    // REQUISITO 1: INNER JOIN em 5 tabelas, com dois filtros no WHERE (um deles com ILIKE)
-    public List<CompraJogoDTO> comprasPorJogo(String titulo, String status) {
-        String consulta = "SELECT cl.nome AS nome_cliente, j.titulo AS titulo_jogo, "
-                + "fp.tipo AS tipo_pagamento, c.data_venda, c.status "
-                + "FROM compra c "
-                + "INNER JOIN cliente cl ON cl.id_cliente = c.id_cliente "
-                + "INNER JOIN forma_pagamento fp ON fp.id_pagamento = c.id_pagamento "
-                + "INNER JOIN compra_jogo cj ON cj.id_compra = c.id_compra "
-                + "INNER JOIN jogo j ON j.id_jogo = cj.id_jogo "
-                + "WHERE c.status = :status "
-                + "AND j.titulo ILIKE :titulo "
-                + "ORDER BY c.data_venda DESC, cl.nome";
-
-        return jdbcClient.sql(consulta)
-                .param("status", status)
-                .param("titulo", "%" + titulo + "%")
-                .query(compraJogoMapper)
-                .list();
-    }
-
-    // REQUISITO 2: LEFT JOIN, GROUP BY, funções de agregação (COUNT e SUM) e ORDER BY
-    public List<FaturamentoPagamentoDTO> faturamentoPorPagamento() {
-        String consulta = "SELECT fp.tipo AS forma_pagamento, "
-                + "COUNT(c.id_compra) AS qtd_compras, "
-                + "COALESCE(SUM(c.valor_total), 0) AS total_vendido "
-                + "FROM forma_pagamento fp "
-                + "LEFT JOIN compra c ON c.id_pagamento = fp.id_pagamento "
-                + "GROUP BY fp.tipo "
-                + "ORDER BY total_vendido DESC";
-
-        return jdbcClient.sql(consulta)
-                .query(faturamentoMapper)
-                .list();
-    }
-
-    // REQUISITO 4: subconsulta no WHERE (compras com valor acima da média)
-    public List<CompraDTO> comprasAcimaDaMedia() {
-        String consulta = "SELECT c.id_compra, cl.nome AS nome_cliente, c.valor_total, c.data_venda "
-                + "FROM compra c "
-                + "INNER JOIN cliente cl ON cl.id_cliente = c.id_cliente "
-                + "WHERE c.valor_total > (SELECT AVG(valor_total) FROM compra) "
-                + "ORDER BY c.valor_total DESC";
-
-        return jdbcClient.sql(consulta)
-                .query(acimaDaMediaMapper)
-                .list();
-    }
-
-    // média usada pela subconsulta acima, exibida na página
-    public BigDecimal mediaDasCompras() {
-        return jdbcClient.sql("SELECT AVG(valor_total) AS media FROM compra")
-                .query((rs, rowNum) -> rs.getBigDecimal("media"))
-                .optional()
-                .orElse(BigDecimal.ZERO);
     }
 
     // cada RowMapper transforma uma linha do resultado em um objeto
@@ -104,5 +51,87 @@ public class ConsultaDAO {
         dto.setValorTotal(rs.getBigDecimal("valor_total"));
         dto.setDataVenda(rs.getObject("data_venda", LocalDate.class));
         return dto;
+    };
+
+        // REQUISITO 1: INNER JOIN em 4 tabelas, com dois filtros no WHERE (um deles com ILIKE)
+    public List<OfertaJogoDTO> ofertasPorJogo(String titulo, BigDecimal precoMaximo) {
+        String consulta = "SELECT j.titulo, d.nome AS desenvolvedora, f.nome AS fornecedor, jf.preco "
+                + "FROM jogo j "
+                + "INNER JOIN desenvolvedora d ON d.id_desenvolvedora = j.id_desenvolvedora "
+                + "INNER JOIN jogo_fornecedor jf ON jf.id_jogo = j.id_jogo "
+                + "INNER JOIN fornecedor f ON f.id_fornecedor = jf.id_fornecedor "
+                + "WHERE j.titulo ILIKE :titulo "
+                + "AND jf.preco <= :precoMaximo "
+                + "ORDER BY jf.preco, j.titulo";
+
+        return jdbcClient.sql(consulta)
+                .param("titulo", "%" + titulo + "%")
+                .param("precoMaximo", precoMaximo)
+                .query(ofertaMapper)
+                .list();
+    }
+
+    // transforma cada linha do resultado em um OfertaJogoDTO
+    private final RowMapper<OfertaJogoDTO> ofertaMapper = (rs, rowNum) -> {
+        OfertaJogoDTO oferta = new OfertaJogoDTO();
+        oferta.setTitulo(rs.getString("titulo"));
+        oferta.setDesenvolvedora(rs.getString("desenvolvedora"));
+        oferta.setFornecedor(rs.getString("fornecedor"));
+        oferta.setPreco(rs.getBigDecimal("preco"));
+        return oferta;
+    };
+
+
+
+        // REQUISITO 2: LEFT JOIN, GROUP BY, função de agregação (SUM) e ORDER BY
+    public List<FaturamentoGeneroDTO> faturamentoPorGenero() {
+        String consulta = "SELECT g.nome AS genero, "
+                + "COALESCE(SUM(cj.quantidade), 0) AS unidades_vendidas, "
+                + "COALESCE(SUM(cj.quantidade * cj.preco_unitario), 0) AS total_vendido "
+                + "FROM genero g "
+                + "LEFT JOIN jogo_genero jg ON jg.id_genero = g.id_genero "
+                + "LEFT JOIN compra_jogo cj ON cj.id_jogo = jg.id_jogo "
+                + "GROUP BY g.nome "
+                + "ORDER BY total_vendido DESC";
+
+        return jdbcClient.sql(consulta)
+                .query(faturamentoGeneroMapper)
+                .list();
+    }
+
+    private final RowMapper<FaturamentoGeneroDTO> faturamentoGeneroMapper = (rs, rowNum) -> {
+        FaturamentoGeneroDTO item = new FaturamentoGeneroDTO();
+        item.setGenero(rs.getString("genero"));
+        item.setUnidadesVendidas(rs.getLong("unidades_vendidas"));
+        item.setTotalVendido(rs.getBigDecimal("total_vendido"));
+        return item;
+    };
+
+
+
+        // REQUISITO 3: INNER JOIN combinado com LEFT JOIN, filtros no WHERE e ORDER BY
+    public List<JogoSemVendaDTO> jogosSemVenda(String classificacao) {
+        String consulta = "SELECT j.titulo, d.nome AS desenvolvedora, "
+                + "j.classificacao_indicativa, j.preco_venda "
+                + "FROM jogo j "
+                + "INNER JOIN desenvolvedora d ON d.id_desenvolvedora = j.id_desenvolvedora "
+                + "LEFT JOIN compra_jogo cj ON cj.id_jogo = j.id_jogo "
+                + "WHERE cj.id_compra IS NULL "
+                + "AND j.classificacao_indicativa = :classificacao "
+                + "ORDER BY j.titulo";
+
+        return jdbcClient.sql(consulta)
+                .param("classificacao", classificacao)
+                .query(jogoSemVendaMapper)
+                .list();
+    }
+
+    private final RowMapper<JogoSemVendaDTO> jogoSemVendaMapper = (rs, rowNum) -> {
+        JogoSemVendaDTO jogo = new JogoSemVendaDTO();
+        jogo.setTitulo(rs.getString("titulo"));
+        jogo.setDesenvolvedora(rs.getString("desenvolvedora"));
+        jogo.setClassificacaoIndicativa(rs.getString("classificacao_indicativa"));
+        jogo.setPrecoVenda(rs.getBigDecimal("preco_venda"));
+        return jogo;
     };
 }

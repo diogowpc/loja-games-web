@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consulta: Onde Comprar</title>
+    <link th:href="@{/css/estiloPaginaListagem.css}" rel="stylesheet" />
+</head>
+<body>
+    <a href="/" class="estiloBotaoLink">Voltar para Página Inicial</a>
+
+    <br /><br />
+
+    <h2>Onde Comprar um Jogo</h2>
+    <p>Ofertas dos marketplaces para jogos cujo título contenha o texto digitado, com preço até o valor máximo escolhido.</p>
+
+    <form th:action="@{/consultas/ofertas-jogo}" method="get">
+        <label for="titulo">Título do jogo contém:</label>
+        <input type="text" id="titulo" name="titulo" th:value="${titulo}">
+
+        &nbsp;
+
+        <label for="precoMaximo">Preço máximo (R$):</label>
+        <input type="number" id="precoMaximo" name="precoMaximo" step="0.01" min="0" th:value="${precoMaximo}">
+
+        &nbsp;
+
+        <input type="submit" value="Consultar">
+    </form>
+
+    <br />
+
+    <p th:if="${#lists.isEmpty(resultados)}">Nenhum resultado encontrado.</p>
+
+    <table class="tabela-listagem" th:unless="${#lists.isEmpty(resultados)}">
+        <thead>
+            <tr>
+                <th>Jogo</th>
+                <th>Desenvolvedora</th>
+                <th>Fornecedor</th>
+                <th>Preço (R$)</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="oferta : ${resultados}">
+                <td th:text="${oferta.titulo}"></td>
+                <td th:text="${oferta.desenvolvedora}"></td>
+                <td th:text="${oferta.fornecedor}"></td>
+                <td th:text="${#numbers.formatDecimal(oferta.preco, 1, 'POINT', 2, 'COMMA')}"></td>
+            </tr>
+        </tbody>
+    </table>
+</body>
+</html>

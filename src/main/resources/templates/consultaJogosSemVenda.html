@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consulta: Jogos Nunca Vendidos</title>
+    <link th:href="@{/css/estiloPaginaListagem.css}" rel="stylesheet" />
+</head>
+<body>
+    <a href="/" class="estiloBotaoLink">Voltar para Página Inicial</a>
+
+    <br /><br />
+
+    <h2>Jogos Nunca Vendidos</h2>
+    <p>Jogos do catálogo que ainda não aparecem em nenhuma compra, da classificação indicativa escolhida.</p>
+
+    <form th:action="@{/consultas/jogos-sem-venda}" method="get">
+        <label for="classificacao">Classificação indicativa:</label>
+        <select id="classificacao" name="classificacao">
+            <option value="Livre" th:selected="${classificacao == 'Livre'}">Livre</option>
+            <option value="10 anos" th:selected="${classificacao == '10 anos'}">10 anos</option>
+            <option value="12 anos" th:selected="${classificacao == '12 anos'}">12 anos</option>
+            <option value="16 anos" th:selected="${classificacao == '16 anos'}">16 anos</option>
+            <option value="18 anos" th:selected="${classificacao == '18 anos'}">18 anos</option>
+        </select>
+
+        &nbsp;
+
+        <input type="submit" value="Consultar">
+    </form>
+
+    <br />
+
+    <p th:if="${#lists.isEmpty(resultados)}">Nenhum resultado encontrado.</p>
+
+    <table class="tabela-listagem" th:unless="${#lists.isEmpty(resultados)}">
+        <thead>
+            <tr>
+                <th>Jogo</th>
+                <th>Desenvolvedora</th>
+                <th>Classificação</th>
+                <th>Preço de venda (R$)</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="jogo : ${resultados}">
+                <td th:text="${jogo.titulo}"></td>
+                <td th:text="${jogo.desenvolvedora}"></td>
+                <td th:text="${jogo.classificacaoIndicativa}"></td>
+                <td th:text="${#numbers.formatDecimal(jogo.precoVenda, 1, 'POINT', 2, 'COMMA')}"></td>
+            </tr>
+        </tbody>
+    </table>
+</body>
+</html>

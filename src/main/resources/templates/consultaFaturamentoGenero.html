@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consulta: Faturamento por Gênero</title>
+    <link th:href="@{/css/estiloPaginaListagem.css}" rel="stylesheet" />
+</head>
+<body>
+    <a href="/" class="estiloBotaoLink">Voltar para Página Inicial</a>
+
+    <br /><br />
+
+    <h2>Faturamento por Gênero</h2>
+    <p>Quantas unidades e quanto cada gênero já vendeu, do que mais faturou ao que menos faturou. Gêneros sem vendas aparecem com zero.</p>
+    <p>Um jogo com mais de um gênero conta em todos eles, então a soma da tabela pode passar do faturamento total da loja.</p>
+
+    <p th:if="${#lists.isEmpty(faturamento)}">Nenhum resultado encontrado.</p>
+
+    <table class="tabela-listagem" th:unless="${#lists.isEmpty(faturamento)}">
+        <thead>
+            <tr>
+                <th>Gênero</th>
+                <th>Unidades vendidas</th>
+                <th>Total vendido (R$)</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="item : ${faturamento}">
+                <td th:text="${item.genero}"></td>
+                <td th:text="${item.unidadesVendidas}"></td>
+                <td th:text="${#numbers.formatDecimal(item.totalVendido, 1, 'POINT', 2, 'COMMA')}"></td>
+            </tr>
+        </tbody>
+    </table>
+</body>
+</html>
