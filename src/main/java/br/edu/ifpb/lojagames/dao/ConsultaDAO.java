@@ -12,8 +12,6 @@ import br.edu.ifpb.lojagames.dto.JogoSemVendaDTO;
 import br.edu.ifpb.lojagames.dto.FaturamentoGeneroDTO;
 import br.edu.ifpb.lojagames.dto.OfertaJogoDTO;
 import br.edu.ifpb.lojagames.dto.CompraDTO;
-import br.edu.ifpb.lojagames.dto.CompraJogoDTO;
-import br.edu.ifpb.lojagames.dto.FaturamentoPagamentoDTO;
 
 @Repository
 public class ConsultaDAO {
@@ -24,25 +22,6 @@ public class ConsultaDAO {
         this.jdbcClient = jdbcClient;
     }
 
-    // cada RowMapper transforma uma linha do resultado em um objeto
-
-    private final RowMapper<CompraJogoDTO> compraJogoMapper = (rs, rowNum) -> {
-        CompraJogoDTO dto = new CompraJogoDTO();
-        dto.setNomeCliente(rs.getString("nome_cliente"));
-        dto.setTituloJogo(rs.getString("titulo_jogo"));
-        dto.setTipoPagamento(rs.getString("tipo_pagamento"));
-        dto.setDataVenda(rs.getObject("data_venda", LocalDate.class));
-        dto.setStatus(rs.getString("status"));
-        return dto;
-    };
-
-    private final RowMapper<FaturamentoPagamentoDTO> faturamentoMapper = (rs, rowNum) -> {
-        FaturamentoPagamentoDTO dto = new FaturamentoPagamentoDTO();
-        dto.setFormaPagamento(rs.getString("forma_pagamento"));
-        dto.setQtdCompras(rs.getLong("qtd_compras"));
-        dto.setTotalVendido(rs.getBigDecimal("total_vendido"));
-        return dto;
-    };
 
     private final RowMapper<CompraDTO> acimaDaMediaMapper = (rs, rowNum) -> {
         CompraDTO dto = new CompraDTO();
